@@ -24,6 +24,18 @@ def asset_file(name, made={}):
 
 potensia.asset = asset_file
 
+# 바닥(512×512)은 투명한 곳이 없는데 투명도 계산을 하며 그려서 브라우저에서 특히 느리다. 불투명 그림으로 바꿔 준다.
+_sprite = potensia.sprite
+
+
+@potensia.lru_cache(None)
+def sprite(name):
+    image = _sprite(name)
+    return image.convert() if name == "ground" else image
+
+
+potensia.sprite = sprite
+
 # 브라우저에서는 SCALED 창이 화면 배율(예: 125%)을 잘못 계산해 클릭 위치가 어긋난다.
 # 그래서 640×360 그대로 그리고, 확대는 웹 페이지(캔버스 CSS)가 맡게 한다.
 _set_mode = pg.display.set_mode
